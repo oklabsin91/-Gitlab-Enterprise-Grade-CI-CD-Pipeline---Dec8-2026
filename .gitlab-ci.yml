@@ -7,7 +7,7 @@ mystage1_basicsetup:
   script:
     - curl -4 ifconfig.me
     - docker --version
-    - docker compose version
+    - docker-compose version
 mystage2_imagebuildandpush:
   stage: mystage2_imagebuildandpush
   script:
