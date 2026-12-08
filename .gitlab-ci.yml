@@ -5,12 +5,8 @@ stages:
   - deployToStaging
   - deployToProd
 
-# =====================================================
-# GLOBAL VARIABLES
-# =====================================================
-
 variables:
-  IMAGE: "$CI_REGISTRY_IMAGE/myservice1:t$CI_PIPELINE_IID"
+  IMAGE: "$CI_REGISTRY_IMAGE/myimage:t$CI_PIPELINE_IID"
   DOCKER_TLS_CERTDIR: ""
 
 
