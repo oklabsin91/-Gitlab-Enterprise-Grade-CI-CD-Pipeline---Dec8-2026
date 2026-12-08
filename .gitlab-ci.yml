@@ -1,17 +1,40 @@
 stages:
-  - mystage1_basicsetup
-  - mystage2_imagebuildandpush
-
-mystage1_basicsetup:
-  stage: mystage1_basicsetup
+  - basicSetup
+  - buildImage
+  - pushImage
+  - deployToStaging
+  - deployToProd
+basicSetup:
+  stage: basicSetup
   script:
     - curl -4 ifconfig.me
-    - docker --version
-    - docker-compose version
-mystage2_imagebuildandpush:
-  stage: mystage2_imagebuildandpush
+    - hostname -I
+    - pwd
+    - ls -al
+    - whoami
+    - cat /etc/os-release
+buildImage:
+  stage: buildImage
   script:
-    - curl -4 ifconfig.me
-
-
-
+    - docker image ls
+    - docker compose -f docker-compose.yaml build
+    - docker image ls
+pushImage:
+  stage: pushImage
+  script:
+    - docker login $CI_REGISTRY -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD
+    - docker compose -f docker-compose.yaml push
+deployToStaging:
+  stage: deployToStaging
+  environment:
+    name: staging
+  script:
+    - ssh $DEPLOY_USER@$HOST curl -4 ifconfig.me
+    #- ssh deploy@222.167.207.18 docker login $CI_REGISTRY -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD
+deployToProd:
+  stage: deployToProd
+  environment:
+    name: production
+  script:
+    - ssh $DEPLOY_USER@$HOST -p 2222 curl -4 ifconfig.me
+    #- ssh deploy@103.216.171.113 -p 2222 docker login $CI_REGISTRY -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD
