@@ -34,6 +34,12 @@ pushImage:
   script:
     - docker login $CI_REGISTRY -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD
     - docker-compose -f docker-compose.yaml push
+    
+    - echo "Docker image pushed successfully"
+    
+    # Always logout from docker
+    - docker logout "$CI_REGISTRY"
+
 deployToStaging:
   stage: deployToStaging
   environment:
@@ -43,9 +49,6 @@ deployToStaging:
     
     - ssh $DEPLOY_USER@$HOST docker login $CI_REGISTRY -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD
   
-    # Remove any old previous docker image
-    
-    - ssh $DEPLOY_USER@$STAGING_HOST "docker image rmi -f $(docker image ls -q)"
 
     # Pull latest Docker image
     - ssh $DEPLOY_USER@$HOST "docker pull $IMAGE"
@@ -54,6 +57,9 @@ deployToStaging:
     - ssh $DEPLOY_USER@$HOST "docker rm -f oklabs-app || true" 
     
     - ssh $DEPLOY_USER@$HOST docker run -d -e APP_ENV=\"$APP_ENV\" -e FQDN=\"$FQDN\" -e LETSENCRYPT_EMAIL=\"$LETSENCRYPT_EMAIL\" --name oklabs-app --restart unless-stopped --network host -v oklabs-letsencrypt:/etc/letsencrypt -v oklabs-letsencrypt-lib:/var/lib/letsencrypt $IMAGE 
+    
+    # Always Logout from docker
+    - docker logout "$CI_REGISTRY"
 
 deployToProd:
   stage: deployToProd
@@ -63,5 +69,8 @@ deployToProd:
     - ssh $DEPLOY_USER@$HOST -p 2222 curl -4 ifconfig.me
     
     - ssh $DEPLOY_USER@$HOST -p 2222 docker login $CI_REGISTRY -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD
-
+      
     - ssh $DEPLOY_USER@$HOST docker run -d -e APP_ENV=\"$APP_ENV\" -e FQDN=\"$FQDN\" -e LETSENCRYPT_EMAIL=\"$LETSENCRYPT_EMAIL\" --name oklabs-app --restart unless-stopped --network host -v oklabs-letsencrypt:/etc/letsencrypt -v oklabs-letsencrypt-lib:/var/lib/letsencrypt $IMAGE
+
+    # Always Logout from docker
+    - docker logout "$CI_REGISTRY"
