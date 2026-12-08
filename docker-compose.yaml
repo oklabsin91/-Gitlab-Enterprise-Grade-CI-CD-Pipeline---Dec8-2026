@@ -1,9 +1,10 @@
 services:
   myservice1:
-    image: "${CI_REGISTRY:-local}/myimage:t${CI_PIPELINE_IID:-localtag}"
+    image: "${CI_REGISTRY_IMAGE:-local}/myimage:t${CI_PIPELINE_IID:-localtag}"
     build:
       context: .
       dockerfile: Dockerfile
     ports:
       - "8080:80"
     restart: unless-stopped
+
