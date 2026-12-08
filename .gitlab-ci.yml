@@ -56,7 +56,7 @@ deployToStaging:
     # Remove existing container
     - ssh $DEPLOY_USER@$HOST "docker rm -f oklabs-app || true" 
     
-    - ssh $DEPLOY_USER@$HOST docker run -d -e APP_ENV=\"$APP_ENV\" -e FQDN=\"$FQDN\" -e LETSENCRYPT_EMAIL=\"$LETSENCRYPT_EMAIL\" --name oklabs-app --restart unless-stopped --network host -v oklabs-letsencrypt:/etc/letsencrypt -v oklabs-letsencrypt-lib:/var/lib/letsencrypt $IMAGE 
+    - ssh $DEPLOY_USER@$HOST docker run -d -e APP_ENV=\"$APP_ENV\" -e FQDN=\"$FQDN\" -e LETSENCRYPT_EMAIL=\"$LETSENCRYPT_EMAIL\" --name oklabs-app --restart unless-stopped --network host $IMAGE 
     
     # Always Logout from docker
     - docker logout "$CI_REGISTRY"
@@ -70,7 +70,7 @@ deployToProd:
     
     - ssh $DEPLOY_USER@$HOST -p 2222 docker login $CI_REGISTRY -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD
       
-    - ssh $DEPLOY_USER@$HOST docker run -d -e APP_ENV=\"$APP_ENV\" -e FQDN=\"$FQDN\" -e LETSENCRYPT_EMAIL=\"$LETSENCRYPT_EMAIL\" --name oklabs-app --restart unless-stopped --network host -v oklabs-letsencrypt:/etc/letsencrypt -v oklabs-letsencrypt-lib:/var/lib/letsencrypt $IMAGE
+    - ssh $DEPLOY_USER@$HOST docker run -d -e APP_ENV=\"$APP_ENV\" -e FQDN=\"$FQDN\" -e LETSENCRYPT_EMAIL=\"$LETSENCRYPT_EMAIL\" --name oklabs-app --restart unless-stopped --network host $IMAGE
 
     # Always Logout from docker
     - docker logout "$CI_REGISTRY"
