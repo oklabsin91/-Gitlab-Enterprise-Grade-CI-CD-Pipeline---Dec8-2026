@@ -7,8 +7,6 @@ stages:
 
 variables:
   IMAGE: "$CI_REGISTRY_IMAGE/myimage:t$CI_PIPELINE_IID"
-  DOCKER_TLS_CERTDIR: ""
-
 
 basicSetup:
   stage: basicSetup
