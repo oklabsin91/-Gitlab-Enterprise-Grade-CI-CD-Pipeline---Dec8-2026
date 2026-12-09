@@ -63,6 +63,9 @@ deployToProd:
     - ssh $DEPLOY_USER@$PROD_HOST -p 2222 curl -4 ifconfig.me
     
     - ssh $DEPLOY_USER@$PROD_HOST -p 2222 docker login $CI_REGISTRY -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD
+
+    # Remove existing container
+    - ssh $DEPLOY_USER@$PROD_HOST -p 2222 "docker rm -f oklabs-app || true" 
       
     - ssh $DEPLOY_USER@$PROD_HOST -p 2222 docker run -d -e APP_ENV=\"$APP_ENV\" -e FQDN=\"$FQDN\" -e LETSENCRYPT_EMAIL=\"$LETSENCRYPT_EMAIL\" --name oklabs-app --restart unless-stopped --network host $IMAGE
 
